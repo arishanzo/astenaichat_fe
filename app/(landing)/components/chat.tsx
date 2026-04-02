@@ -3,6 +3,7 @@
 import { Settings, Lightbulb, Send, ChevronDown, Brain, Star, Sparkles } from "lucide-react";
 import { useEffect, useState } from "react";
 import ModalCategory from "./ui/modalCategory";
+import ModalInput from "./ui/modalInput";
 
 export default function ChatContent() {
 
@@ -10,6 +11,7 @@ export default function ChatContent() {
   const [displayText, setDisplayText] = useState("");
   const [open, setOpen] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
+  const[showModalInput, setShowModalInput] = useState(false);
 
 
  const [messages, setMessages] = useState([
@@ -137,19 +139,26 @@ useEffect(() => {
       <div className="w-full max-w-3xl md:max-w-5xl bg-neutral-900 border border-neutral-800 rounded-2xl p-6 shadow-xl space-y-4 flex flex-col">
         
         {/* TOP ACTIONS */}
-        <div className="flex justify-between items-center">
-          <div className="flex gap-2">
-            <button className="p-2 rounded-full bg-neutral-800 hover:bg-neutral-700 transition">
-              <Settings size={18} />
-            </button>
-           
-          </div>
+        <div className="flex justify-end items-center gap-3">
+         
+
           <button 
           onClick={() => setIsOpen(true)}
           className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 md:text-sm text-xs">
-            <ChevronDown size={14}/>
+          
            Category
+             <ChevronDown size={14}/>
           </button>
+
+       
+            <button 
+            onClick={()=> setShowModalInput(true)}
+            className="p-2 rounded-full bg-neutral-800 hover:bg-neutral-700 transition">
+              <Settings size={18} />
+            </button>
+
+            <ModalInput isOpen={showModalInput} setIsOpen={setShowModalInput} />
+         
         </div>
 
            <ModalCategory isOpen={isOpen} setIsOpen={setIsOpen} />
@@ -172,7 +181,14 @@ useEffect(() => {
 
 
         {/* BOTTOM ACTIONS */}
-        <div className="flex flex-wrap justify-end items-center gap-3">
+        <div className="flex flex-wrap justify-between items-center gap-3">
+
+           <button 
+          onClick={() => setIsOpen(true)}
+          className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 md:text-sm text-xs">
+            <ChevronDown size={14}/>
+           Category
+          </button>
          
            <button
               onClick={handleSend}
