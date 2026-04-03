@@ -3,85 +3,33 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { Dialog } from "@headlessui/react";
 import { Fragment } from "react/jsx-runtime";
-import { BarChart, BookOpen, Briefcase, FileText, GraduationCap, Headphones, Lightbulb, LineChart, Megaphone, MonitorSmartphone, Package, Paintbrush, PenTool, School, Share2, ShoppingCart, Users } from "lucide-react";
+import categories from "@/app/lib/dataCategories";
+
+import { LucideProps } from 'lucide-react';
+import React from 'react';
+
+type CategoryProps = {
+  name: string;
+  icon: React.ComponentType<LucideProps>;
+};
+
 
 type ModalCategoryProps = {
     isOpen: boolean,
     setIsOpen: (value: boolean) => void,
+     setSelectedCategory: React.Dispatch<React.SetStateAction<CategoryProps[]>>;
+  selected: CategoryProps[];
+
 }
 
-const categories = [
-  {
-    name: "Pendidikan",
-   icon: GraduationCap,
-    sub: [
-      { name: "Silabus", icon: School },
-      { name: "Materi", icon: BookOpen },
-      { name: "Kursus Online", icon: BookOpen },
-      { name: "Bank Soal", icon: Users },
-      { name: "Quiz / Ujian", icon: Users },
-      { name: "Riset & Penelitian", icon: BookOpen },
-    ],
-  },
-  {
-    name: "Bisnis",
-    icon: Briefcase,
-    sub: [
-      {
-      name: "Branding",
-      icon: Paintbrush,       // lebih cocok untuk branding
-    },
-    {
-      name: "CS",
-      icon: Headphones,       // customer support
-    },
-    {
-      name: "Marketing",
-      icon: Megaphone,        // marketing campaign
-    },
-    {
-      name: "Copywriting",
-      icon: PenTool,          // menulis
-    },
-    {
-      name: "Analyst",
-      icon: BarChart,         // analisis data
-    },
-    {
-      name: "Product",
-      icon: Package,          // produk
-    },
-    {
-      name: "Sales",
-      icon: ShoppingCart,     // penjualan
-    },
-    {
-      name: "Ads",
-      icon: MonitorSmartphone,// iklan digital
-    },
-    {
-      name: "HR",
-      icon: Users,            // sumber daya manusia
-    },
-    {
-      name: "Content",
-      icon: FileText,         // konten tulisan
-    },
-    {
-      name: "Ide Bisnis",
-      icon: Lightbulb,        // ide/inovasi
-    },
-    {
-      name: "Social",
-      icon: Share2,           // sosial media
-    },
-    ],
-  },
-  
-];
+const ModalCategory = ({ isOpen, setIsOpen, setSelectedCategory, selected }: ModalCategoryProps) => {
 
-const ModalCategory = ({ isOpen, setIsOpen }: ModalCategoryProps) => {
 
+  const handleClose = () => {
+      setTimeout(() => {
+          setIsOpen(false);
+        }, 700);
+  }
 
     return (
 
@@ -142,15 +90,17 @@ const ModalCategory = ({ isOpen, setIsOpen }: ModalCategoryProps) => {
                   {/* Sub Categories */}
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                     {cat.sub.map((sub, i) => {
-                      const SubIcon = sub.icon;
+          
                       return (
                         <motion.div
                           key={i}
                           whileHover={{ scale: 1.06 }}
                           whileTap={{ scale: 0.96 }}
-                          className="flex items-center gap-2 p-3 rounded-xl bg-neutral-800/40 hover:bg-neutral-700/60 transition cursor-pointer"
-                        >
-                          <SubIcon className="w-4 h-4 text-white" />
+                          onClick={() => { setSelectedCategory([{name: sub.name, icon: sub.icon}]); handleClose();}}  
+                          className={`flex items-center gap-2 p-3 rounded-xl 
+                          ${selected.some(s => s.name === sub.name) ? 'bg-purple-900 ' :  'bg-neutral-800/40 hover:bg-neutral-700/60'}
+                          transition cursor-pointer`}                        >
+                          <sub.icon className="w-4 h-4 text-white" />
                           <span className="text-sm text-gray-200">
                             {sub.name}
                           </span>

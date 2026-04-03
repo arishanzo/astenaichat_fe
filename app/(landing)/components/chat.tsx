@@ -1,18 +1,27 @@
 "use client";
 
-import { Settings, Lightbulb, Send, ChevronDown, Brain, Star, Sparkles } from "lucide-react";
-import { useEffect, useState } from "react";
+import { Settings, Lightbulb, Send, ChevronDown, Brain, Star, Sparkles, EyeClosed, X } from "lucide-react";
+import React, { useEffect, useState } from "react";
 import ModalCategory from "./ui/modalCategory";
 import ModalInput from "./ui/modalInput";
+import { CloseButton } from "@headlessui/react";
 
-export default function ChatContent() {
+import type { ComponentType } from "react";
+import type { LucideProps } from "lucide-react";
+
+type CategoryProps = {
+  name: string;
+  icon: ComponentType<LucideProps>;
+};
+
+const  ChatContent = () => {
 
   const fullText = "AstenAI";
-  const [displayText, setDisplayText] = useState("");
   const [open, setOpen] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const[showModalInput, setShowModalInput] = useState(false);
 
+  const[selectedCategory, setSelectedCategory] = useState<CategoryProps[]>([]);
 
  const [messages, setMessages] = useState([
     { role: "assistant", content: "Halo 👋 Ada yang bisa saya bantu?" },
@@ -34,22 +43,6 @@ export default function ChatContent() {
   };
 
   
-useEffect(() => {
-  let index = 0;
-
-  const interval = setInterval(() => {
-    index++;
-    setDisplayText(fullText.slice(0, index));
-
-   
-    if (index > fullText.length) {
-      index = 0; 
-      setDisplayText(""); 
-    }
-  }, 400);
-
-  return () => clearInterval(interval);
-}, []);
 
   return (
     <div className=" md:pt-4 pt-12  z-0 md:pl-60 w-full bg-neutral-900 text-white flex flex-col items-center ">
@@ -106,14 +99,13 @@ useEffect(() => {
       ✨
       </h1>
     <div className="relative">
-        {/* placeholder (nggak kelihatan tapi jaga ukuran) */}
-        <h1 className="text-7xl md:text-9xl font-bold invisible">
+            <h1 className="text-7xl md:text-9xl font-bold invisible">
           {fullText}
         </h1>
 
-        {/* teks animasi */}
+      
         <h1 className="absolute top-0 left-0 text-7xl md:text-9xl font-bold bg-gradient-to-r from-blue-300 to-purple-600 bg-clip-text text-transparent">
-          {displayText}
+          {fullText}
         </h1>
       </div>
 
@@ -141,6 +133,13 @@ useEffect(() => {
         {/* TOP ACTIONS */}
         <div className="flex justify-end items-center gap-3">
          
+         
+            <button 
+            onClick={()=> setShowModalInput(true)}
+            className="p-2 rounded-full bg-neutral-800 hover:bg-neutral-700 transition">
+              <Settings size={18} />
+            </button>
+
 
           <button 
           onClick={() => setIsOpen(true)}
@@ -151,17 +150,11 @@ useEffect(() => {
           </button>
 
        
-            <button 
-            onClick={()=> setShowModalInput(true)}
-            className="p-2 rounded-full bg-neutral-800 hover:bg-neutral-700 transition">
-              <Settings size={18} />
-            </button>
-
             <ModalInput isOpen={showModalInput} setIsOpen={setShowModalInput} />
          
         </div>
 
-           <ModalCategory isOpen={isOpen} setIsOpen={setIsOpen} />
+           <ModalCategory isOpen={isOpen} setIsOpen={setIsOpen} setSelectedCategory={setSelectedCategory} selected={selectedCategory}/>
 
         {/* TEXTAREA */}
   <textarea
@@ -179,17 +172,34 @@ useEffect(() => {
   className="w-full resize-none bottom-0 left-0  bg-transparent text-sm text-neutral-100 placeholder-neutral-400 focus:outline-none"
 />
 
-
+ 
+    
         {/* BOTTOM ACTIONS */}
         <div className="flex flex-wrap justify-between items-center gap-3">
+          <div className="flex items-center gap-2">
+              {selectedCategory && selectedCategory.length > 0 ? (
+                
+                <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 md:text-sm text-xs">
+                  {React.createElement(selectedCategory[0].icon, { size: 16 })}
+                  <span>{selectedCategory[0].name}</span>
+                  <button
+                    onClick={() => {
+                      setSelectedCategory([]); // hapus kategori
+                    }}
+                  >
+                    <X size={14} />
+                  </button>
+                </div>
+              ) : (
+                <div className="px-3 py-1.5 md:text-sm text-xs text-gray-400">
+                  {/* placeholder kosong  */}
+                </div>
+              )}
+            </div>
 
-           <button 
-          onClick={() => setIsOpen(true)}
-          className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 md:text-sm text-xs">
-            <ChevronDown size={14}/>
-           Category
-          </button>
-         
+                  
+
+
            <button
               onClick={handleSend}
               className="p-2 rounded-lg bg-white text-black hover:opacity-90 transition"
@@ -197,6 +207,8 @@ useEffect(() => {
               <Send size={16} />
             </button>
         </div>
+
+
       </div>
 
           {/* Hint */}
@@ -207,3 +219,5 @@ useEffect(() => {
     </div>
   );
 }
+
+export default ChatContent
