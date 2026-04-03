@@ -1,5 +1,5 @@
 
-import { BarChart, BookOpen, Briefcase, FileText, GraduationCap, Headphones, Lightbulb, LineChart, Megaphone, MonitorSmartphone, Package, Paintbrush, PenTool, School, Share2, ShoppingCart, Users } from "lucide-react";
+import { BarChart, BookOpen, Briefcase, FileText, GraduationCap, Headphones, Lightbulb, Megaphone, MonitorSmartphone, Package, Paintbrush, PenTool, School, Share2, ShoppingCart, Users } from "lucide-react";
 
 
 const categories = [
@@ -12,7 +12,7 @@ const categories = [
       { name: "Kursus Online", icon: BookOpen },
       { name: "Bank Soal", icon: Users },
       { name: "Quiz / Ujian", icon: Users },
-      { name: "Riset & Penelitian", icon: BookOpen },
+      { name: "Research", icon: BookOpen },
     ],
   },
   {

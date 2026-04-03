@@ -1,6 +1,6 @@
 "use client";
 
-import { Settings, Lightbulb, Send, ChevronDown, Brain, Star, Sparkles, EyeClosed, X } from "lucide-react";
+import { Settings, Lightbulb, Send, ChevronDown, Brain, Star, Sparkles, EyeClosed, X, Folder, Globe, Plus } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import ModalCategory from "./ui/modalCategory";
 import ModalInput from "./ui/modalInput";
@@ -20,6 +20,8 @@ const  ChatContent = () => {
   const [open, setOpen] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const[showModalInput, setShowModalInput] = useState(false);
+  const [languageOpen, setLanguageOpen] = useState(false);
+  const [selectedBahasa, setSelectedBahasa] = useState('Id');
 
   const[selectedCategory, setSelectedCategory] = useState<CategoryProps[]>([]);
 
@@ -49,7 +51,7 @@ const  ChatContent = () => {
       
 
       
-      <div className=" w-full flex  mx-auto  md:left-1/5 pl-20 mb-16">
+      <div className=" w-full flex  mx-auto  md:left-1/5  pl-20 mb-16">
       
   {/* Upgrade versi Desktop */}
   <div className=" flex z-0 left-1/2 transform -translate-x-1/2">
@@ -128,32 +130,81 @@ const  ChatContent = () => {
 
 
       {/* INPUT CARD */}
-      <div className="w-full max-w-3xl md:max-w-5xl bg-neutral-900 border border-neutral-800 rounded-2xl p-6 shadow-xl space-y-4 flex flex-col">
+      <div className="w-full max-w-3xl md:max-w-5xl bg-neutral-900 border border-neutral-800 rounded-2xl p-4 shadow-xl space-y-4 flex flex-col">
+        
         
         {/* TOP ACTIONS */}
-        <div className="flex justify-end items-center gap-3">
+        <div className="flex justify-between items-center gap-3">
          
-         
-            <button 
-            onClick={()=> setShowModalInput(true)}
-            className="p-2 rounded-full bg-neutral-800 hover:bg-neutral-700 transition">
-              <Settings size={18} />
-            </button>
-
-
+         <div className="relative group">
+            <span className="absolute bottom-full w-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block 
+                          bg-neutra-700 text-white text-xs rounded px-2 ">
+           Category
+          </span>
           <button 
           onClick={() => setIsOpen(true)}
-          className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 md:text-sm text-xs">
-          
-           Category
-             <ChevronDown size={14}/>
+          className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700  text-xs">
+           <Plus size={14} />
+
+           
+           
           </button>
 
-       
-            <ModalInput isOpen={showModalInput} setIsOpen={setShowModalInput} />
+           
+          </div>
+
+      {/* Kanan: Set Kategory + Bahasa */}
+      <div className="flex items-center gap-3">
+      {/* Kiri: Tombol Tutorial */}
+      <button
+        onClick={() => console.log("Tutorial dibuka")}
+        className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-xs"
+      >
+        <Lightbulb size={14} />
+      
+      </button>
+
+
+  <div className="relative">
+
+          {/* Tombol Bahasa */}
+          <button
+            onClick={() => setLanguageOpen(!languageOpen)}
+            className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-xs"
+          >
+            <Globe size={14} />
+            {selectedBahasa}
+          </button>
+
+            {/* Dropdown Bahasa (muncul di atas tombol) */}
+        {languageOpen && (
+          <div className="absolute bottom-full mb-2 right-0 bg-neutral-800 rounded-lg shadow-lg p-2">
+            <button
+              onClick={() => {
+                setSelectedBahasa('Id');
+                setLanguageOpen(false);
+              }}
+              className="block px-3 py-1.5 hover:bg-neutral-700 rounded-md text-xs"
+            >
+              Indonesia
+            </button>
+            <button
+              onClick={() => {
+                setSelectedBahasa('Eng');
+                setLanguageOpen(false);
+              }}
+              className="block px-3 py-1.5 hover:bg-neutral-700 rounded-md text-xs"
+            >
+              English
+            </button>
+          </div>
+        )}
+        </div>
+        </div>
          
         </div>
 
+            <ModalInput isOpen={showModalInput} setIsOpen={setShowModalInput} />
            <ModalCategory isOpen={isOpen} setIsOpen={setIsOpen} setSelectedCategory={setSelectedCategory} selected={selectedCategory}/>
 
         {/* TEXTAREA */}
@@ -169,7 +220,7 @@ const  ChatContent = () => {
   }}
 
   placeholder="Type any topic"
-  className="w-full resize-none bottom-0 left-0  bg-transparent text-sm text-neutral-100 placeholder-neutral-400 focus:outline-none"
+  className="w-full resize-none bottom-0 left-0 py-2 p-2  bg-transparent text-sm text-neutral-100 placeholder-neutral-400 focus:outline-none"
 />
 
  
