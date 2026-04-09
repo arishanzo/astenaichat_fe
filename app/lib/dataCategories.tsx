@@ -1,5 +1,5 @@
 
-import { BarChart, BookOpen, Briefcase, FileText, GraduationCap, Headphones, Lightbulb, Megaphone, MonitorSmartphone, Package, Paintbrush, PenTool, School, Share2, ShoppingCart, Users } from "lucide-react";
+import { BarChart, BookOpen, Briefcase, ClipboardCheck, Database, FileText, FlaskConical, GraduationCap, Headphones, Lightbulb, Megaphone, MonitorPlay, MonitorSmartphone, Package, Paintbrush, PenTool, School, Share2, ShoppingCart, Users } from "lucide-react";
 
 
 const categories = [
@@ -7,12 +7,14 @@ const categories = [
     name: "Pendidikan",
    icon: GraduationCap,
     sub: [
-      { name: "Silabus", icon: School },
-      { name: "Materi", icon: BookOpen },
-      { name: "Kursus Online", icon: BookOpen },
-      { name: "Bank Soal", icon: Users },
-      { name: "Quiz / Ujian", icon: Users },
-      { name: "Research", icon: BookOpen },
+        
+        { name: "Silabus", icon: FileText },       // dokumen kurikulum
+        { name: "Materi", icon: BookOpen },        // bahan belajar
+        { name: "Kursus Online", icon: MonitorPlay }, // pembelajaran digital
+        { name: "Bank Soal", icon: Database },     // kumpulan soal
+        { name: "Quiz / Ujian", icon: ClipboardCheck }, // evaluasi
+        { name: "Research", icon: FlaskConical }   // penelitian
+      
     ],
   },
   {

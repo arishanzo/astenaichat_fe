@@ -1,6 +1,6 @@
 "use client";
 
-import { Settings, Lightbulb, Send, ChevronDown, Brain, Star, Sparkles, EyeClosed, X, Folder, Globe, Plus } from "lucide-react";
+import { Settings, Lightbulb, Send, ChevronDown, Brain, Star, Sparkles, EyeClosed, X, Folder, Globe, Plus, Target, Text, FileText, List } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import ModalCategory from "./ui/modalCategory";
 import ModalInput from "./ui/modalInput";
@@ -8,6 +8,7 @@ import { CloseButton } from "@headlessui/react";
 
 import type { ComponentType } from "react";
 import type { LucideProps } from "lucide-react";
+import DataInputForm from "@/app/lib/dataInputForm";
 
 type CategoryProps = {
   name: string;
@@ -18,12 +19,13 @@ const  ChatContent = () => {
 
   const fullText = "AstenAI";
   const [open, setOpen] = useState(false);
-  const [isOpen, setIsOpen] = useState(false);
-  const[showModalInput, setShowModalInput] = useState(false);
+  const [isCategoryOpen, setIsCategoryOpen] = useState(false);
+  const [showModalInput, setShowModalInput] = useState(false);
   const [languageOpen, setLanguageOpen] = useState(false);
   const [selectedBahasa, setSelectedBahasa] = useState('Id');
 
   const[selectedCategory, setSelectedCategory] = useState<CategoryProps[]>([]);
+
 
  const [messages, setMessages] = useState([
     { role: "assistant", content: "Halo 👋 Ada yang bisa saya bantu?" },
@@ -44,6 +46,11 @@ const  ChatContent = () => {
     setInput("");
   };
 
+  const fieldsData = DataInputForm.find((item) => item.sub === (selectedCategory[0]?.name || ""));
+  const fields = fieldsData?.fields ?? [];
+
+  const [savedForm, setSavedForm] = useState<Record<string, string>>({});
+  console.log(savedForm)
   
 
   return (
@@ -137,13 +144,11 @@ const  ChatContent = () => {
         <div className="flex justify-between items-center gap-3">
          
          <div className="relative group">
-            <span className="absolute bottom-full w-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block 
-                          bg-neutra-700 text-white text-xs rounded px-2 ">
-           Category
-          </span>
+          
           <button 
-          onClick={() => setIsOpen(true)}
-          className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700  text-xs">
+          onClick={() => setIsCategoryOpen(true)}
+          title="Category"
+          className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700  text-xs cursor-pointer">
            <Plus size={14} />
 
            
@@ -158,7 +163,8 @@ const  ChatContent = () => {
       {/* Kiri: Tombol Tutorial */}
       <button
         onClick={() => console.log("Tutorial dibuka")}
-        className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-xs"
+        className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-xs cursor-pointer"
+      title="Tutorial"
       >
         <Lightbulb size={14} />
       
@@ -170,7 +176,8 @@ const  ChatContent = () => {
           {/* Tombol Bahasa */}
           <button
             onClick={() => setLanguageOpen(!languageOpen)}
-            className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-xs"
+            className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-xs cursor-pointer"
+           title="Bahasa"
           >
             <Globe size={14} />
             {selectedBahasa}
@@ -184,7 +191,7 @@ const  ChatContent = () => {
                 setSelectedBahasa('Id');
                 setLanguageOpen(false);
               }}
-              className="block px-3 py-1.5 hover:bg-neutral-700 rounded-md text-xs"
+              className="block px-3 py-1.5 hover:bg-neutral-700 rounded-md text-xs cursor-pointer"
             >
               Indonesia
             </button>
@@ -193,7 +200,7 @@ const  ChatContent = () => {
                 setSelectedBahasa('Eng');
                 setLanguageOpen(false);
               }}
-              className="block px-3 py-1.5 hover:bg-neutral-700 rounded-md text-xs"
+              className="block px-3 py-1.5 hover:bg-neutral-700 rounded-md text-xs cursor-pointer"
             >
               English
             </button>
@@ -204,48 +211,73 @@ const  ChatContent = () => {
          
         </div>
 
-            <ModalInput isOpen={showModalInput} setIsOpen={setShowModalInput} />
-           <ModalCategory isOpen={isOpen} setIsOpen={setIsOpen} setSelectedCategory={setSelectedCategory} selected={selectedCategory}/>
-
         {/* TEXTAREA */}
-  <textarea
-  value={input}
-  onChange={(e) => {
-    setInput(e.target.value);
-    e.target.style.height = "auto"; // reset dulu
-    e.target.style.height = e.target.scrollHeight + "px"; // sesuaikan tinggi
-  }}
-   onFocus={(e) => {
-    e.target.scrollIntoView({ behavior: "smooth", block: "center" });
-  }}
+          <textarea
+          value={input}
+          onChange={(e) => {
+            setInput(e.target.value);
+            e.target.style.height = "auto"; // reset dulu
+            e.target.style.height = e.target.scrollHeight + "px"; // sesuaikan tinggi
+          }}
+          onFocus={(e) => {
+            e.target.scrollIntoView({ behavior: "smooth", block: "center" });
+          }}
 
-  placeholder="Type any topic"
-  className="w-full resize-none bottom-0 left-0 py-2 p-2  bg-transparent text-sm text-neutral-100 placeholder-neutral-400 focus:outline-none"
-/>
+          placeholder="Type any topic"
+          className="w-full resize-none bottom-0 left-0 py-2 p-2  bg-transparent text-sm text-neutral-100 placeholder-neutral-400 focus:outline-none"
+        />
 
  
     
         {/* BOTTOM ACTIONS */}
         <div className="flex flex-wrap justify-between items-center gap-3">
           <div className="flex items-center gap-2">
+
               {selectedCategory && selectedCategory.length > 0 ? (
-                
-                <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 md:text-sm text-xs">
-                  {React.createElement(selectedCategory[0].icon, { size: 16 })}
-                  <span>{selectedCategory[0].name}</span>
-                  <button
-                    onClick={() => {
-                      setSelectedCategory([]); // hapus kategori
-                    }}
-                  >
-                    <X size={14} />
-                  </button>
-                </div>
+                <>
+              <div 
+               title={selectedCategory[0].name}
+              className="flex cursor-pointer items-center gap-2 px-3 py-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 md:text-sm text-xs">
+                {/* Icon kategori */}
+                {React.createElement(selectedCategory[0].icon, { size: 16 })}
+                <span
+                className="truncate max-w-[20px] md:max-w-full"
+              >
+                {selectedCategory[0].name}
+              </span>
+
+                  {/* Tombol hapus kategori */}
+              <button
+                onClick={() => {
+                  setSelectedCategory([]); // hapus kategori
+                  setSavedForm({});
+                }}
+              >
+                <X size={14} />
+              </button>
+              </div>
+              
+
+               <button
+                onClick={() => setShowModalInput(true)}
+                className="flex items-center gap-1 px-2 py-1 rounded  hover:bg-neutral-600 cursor-pointer"
+              >
+                <Target size={14} />
+              <span className="text-xs">Setting</span>
+              </button>
+
+              
+
+            
+
+              </>
               ) : (
                 <div className="px-3 py-1.5 md:text-sm text-xs text-gray-400">
                   {/* placeholder kosong  */}
                 </div>
               )}
+
+              
             </div>
 
                   
@@ -267,7 +299,29 @@ const  ChatContent = () => {
           Product by <span className="font-bold">Devklit Team</span>
           </p>
 
+
+          {/* Modal Category */}
+          
+       <ModalInput
+            isOpen={showModalInput}
+            setIsOpen={setShowModalInput}
+            fields={fields}
+            setSavedForm={setSavedForm}
+          />
+                    
+                    
+        <ModalCategory 
+          isOpen={isCategoryOpen} 
+          setIsOpen={setIsCategoryOpen} 
+          setSelectedCategory={setSelectedCategory} 
+          selected={selectedCategory}
+          />
+
+
     </div>
+
+
+
   );
 }
 

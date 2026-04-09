@@ -3,6 +3,8 @@ import {Poppins } from "next/font/google";
 import "./globals.css";
 import Header from "./(landing)/components/layouts/header";
 import Sidebar from "./(landing)/components/layouts/sidebar";
+import { ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 const poppins = Poppins({
   variable: "--font-poppins",
@@ -58,6 +60,9 @@ export default function RootLayout({
                 </main>
               </div>
         </div>
+        <ToastContainer
+          toastStyle={{ backgroundColor: "#171717", color: "#ffffff", border: "1px solid #262626" }}
+        />
         </body>
     </html>
   );

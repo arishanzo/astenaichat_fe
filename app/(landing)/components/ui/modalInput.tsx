@@ -4,44 +4,61 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Dialog } from "@headlessui/react";
 import { Fragment } from "react/jsx-runtime";
 import { User, Mail, Phone, FileText } from "lucide-react";
-import { useState } from "react";
+import React, { useState, Dispatch, SetStateAction } from "react";
+import { toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 
 type ModalInputProps = {
      isOpen: boolean,
     setIsOpen: (value: boolean) => void,
+    fields: { name: string, type: string, options?: string[], placeholder: string, label: string}[],
+   setSavedForm: Dispatch<SetStateAction<Record<string,string>>>;
 }
 
-type FormInputProps = {
-    name: string,
-    email: string,
-    phone: number,
-    message: string,
-}
 
-const ModalInput = ({isOpen, setIsOpen} : ModalInputProps) => {
 
-    const [form, setForm] = useState<FormInputProps>(
-        {
-            name: '',
-            email: '',
-            phone: 0,
-            message: '',
-        }
+const ModalInput = ({isOpen, setIsOpen, fields, setSavedForm} : ModalInputProps) => {
+
+    const [form, setForm] = useState(
+        (fields ?? [] ).reduce((acc: Record<string, string>, field) => {
+          acc[field.name] = "";
+          return acc;
+        }, {} as  Record<string, string>)  
     )
-const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-  setForm({
-    ...form,
-    [e.target.name]: e.target.type === "number"
-      ? Number(e.target.value) 
-      : e.target.value
-  });
-};
+  
+  
+  const [setting, setSetting] = useState();;
+
+
+    
+const handleChange = (
+      e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
+    ) => {
+      const { name, value } = e.target;
+      setForm(prev => ({ ...prev, [name]: value }));
+    };
+
 
 const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
-    console.log(form);
-    setIsOpen(false);
+   setSavedForm({})
+  
+  setSavedForm(prev => ({
+    ...prev,
+    ...form,
+  }));
+
+
+   
+      toast.success("Setting Berhasil disimpan", {
+          position: "bottom-right",
+          autoClose: 3000,
+        });
+    
+      setTimeout(() => setIsOpen(false), 300);
+  
+   
   };
 
     return (
@@ -68,57 +85,75 @@ const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
               </Dialog.Title>
 
               <form onSubmit={handleSubmit} className="space-y-4">
-                {/* Name */}
-                <div className="flex items-center gap-3 bg-neutral-900 border border-neutral-800 rounded-lg px-3 py-2">
-                  <User className="w-4 h-4 text-gray-500" />
-                  <input
-                    type="text"
-                    name="name"
-                    placeholder="Nama"
-                    value={form.name}
-                    onChange={handleChange}
-                    className="w-full text-white outline-none text-sm"
-                  />
-                </div>
+                {fields?.map((field) => (
+                  <div key={field.name} className="flex flex-col">
+                    <label htmlFor={field.label} className="text-sm text-gray-400 mb-1">
+                      <span className="capitalize">{field.label}</span>
+                    </label>
+                   
+                   {field.type === "textarea" ? (
+                    <textarea
+                      id={field.name}
+                      name={field.name}
+                      value={(form as Record<string, string>)[field.name] ?? ""}
+                      onChange={handleChange}
+                      placeholder={field.placeholder}
+                      className="bg-neutral-800 border border-neutral-700 text-white rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      rows={4}
+                    />
+                  ) : field.type === "email" ? (
+                    <input
+                      type="email"
+                      id={field.name}
+                      name={field.name}
+                      value={(form as Record<string, string>)[field.name] ?? ""}
+                      onChange={handleChange}
+                      placeholder={field.placeholder}
+                      className="bg-neutral-800 border border-neutral-700 text-white rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    />
+                  ) : field.type === "number" ? (
+                    <input
+                      type="number"
+                      id={field.name}
+                      name={field.name}
+                      value={(form as Record<string, string>)[field.name] ?? ""}
+                      onChange={handleChange}
+                      placeholder={field.placeholder}
+                      className="bg-neutral-800 border border-neutral-700 text-white rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    />
+                  ) :  field.type === "select" ? (
+                    <select
+                      id={field.name}
+                      name={field.name}
+                      value={(form as Record<string, string>)[field.name] ?? ""}
+                      onChange={handleChange}
+                    
+                      className="bg-neutral-800 border border-neutral-700 text-white rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    >
+                      <option value="">Pilih opsi</option>
+                      {field.options?.map((opt: string) => (
+                  <option key={opt} value={opt}>
+                    {opt}
+                  </option>
+                ))}
 
-                {/* Email */}
-                <div className="flex items-center gap-3 bg-neutral-900 border border-neutral-800 rounded-lg px-3 py-2">
-                  <Mail className="w-4 h-4 text-gray-500" />
-                  <input
-                    type="email"
-                    name="email"
-                    placeholder="Email"
-                    value={form.email}
-                    onChange={handleChange}
-                    className="w-full text-white outline-none text-sm"
-                  />
-                </div>
+                    </select>
+                  )
+                  : (
+                    <input
+                      type="text"
+                      id={field.name}
+                      name={field.name}
+                      value={(form as Record<string, string>)[field.name] ?? ""}
+                      onChange={handleChange}
+                      placeholder={field.placeholder}
+                      className="bg-neutral-800 border border-neutral-700 text-white rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    />
+                  )}
 
-                {/* Phone */}
-                <div className="flex items-center gap-3 bg-neutral-900 border border-neutral-800 rounded-lg px-3 py-2">
-                  <Phone className="w-4 h-4 text-gray-500" />
-                  <input
-                    type="text"
-                    name="phone"
-                    placeholder="No HP"
-                    value={form.phone}
-                    onChange={handleChange}
-                    className="w-full text-white outline-none text-sm"
-                  />
-                </div>
+                  </div>
+                ))}
 
-                {/* Message */}
-                <div className="flex items-start gap-3 bg-neutral-900 border border-neutral-800 rounded-lg px-3 py-2">
-                  <FileText className="w-4 h-4 text-gray-500 mt-1" />
-                  <textarea
-                    name="message"
-                    placeholder="Pesan"
-                    value={form.message}
-                    onChange={handleChange}
-                    className="w-full outline-none text-white text-sm resize-none"
-                    rows={3}
-                  />
-                </div>
 
                 {/* Buttons */}
                 <div className="flex justify-end gap-2 pt-2">
@@ -142,12 +177,16 @@ const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
                   </motion.button>
                 </div>
               </form>
+
             </motion.div>
           </motion.div>
         </Dialog>
       )}
+
+    
     </AnimatePresence>
     )
 }
 
 export default ModalInput;
+             
